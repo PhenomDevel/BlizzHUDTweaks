@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v3.10.1 (2026-11-29)
 
 - Frame Fading: when the Minimap is faded to 0%, the minimap pins (gathering nodes, nearby quest givers and quest turn-ins) are hidden as well. Before, they stayed visible on an otherwise invisible minimap.
 
