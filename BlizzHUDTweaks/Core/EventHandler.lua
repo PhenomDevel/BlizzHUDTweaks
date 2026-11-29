@@ -206,6 +206,8 @@ function EventHandler:PLAYER_REGEN_ENABLED()
   if paddingRestorePending then
     restoreActionbarPaddings()
   end
+  -- A Minimap Hide/Show that was blocked in combat.
+  MouseoverFrameFading:SyncMinimapVisibility()
 
   if addon:IsEnabled() then
     if MouseoverFrameFading:IsEnabled() then

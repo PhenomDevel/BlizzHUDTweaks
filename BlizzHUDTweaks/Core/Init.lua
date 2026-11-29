@@ -957,6 +957,9 @@ function addon:ResetFrame(frame)
       MouseoverFrameFading:ClearActiveFade(frame)
     end
     frame:SetAlpha(1)
+    if MouseoverFrameFading and MouseoverFrameFading.SyncMinimapVisibility then
+      MouseoverFrameFading:SyncMinimapVisibility(frame)
+    end
     if MouseoverFrameFading and MouseoverFrameFading.RedrawIndoorMinimap then
       MouseoverFrameFading:RedrawIndoorMinimap(frame)
     end
