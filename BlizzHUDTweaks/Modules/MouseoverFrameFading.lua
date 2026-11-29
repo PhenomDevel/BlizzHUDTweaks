@@ -335,6 +335,49 @@ local function getNormalizedFrameAlpha(frame)
   return math.floor(a * 100 + 0.5) / 100
 end
 
+-- Alpha does not reach the blips the minimap draws itself (gather nodes,
+-- nearby quest givers and turn-ins), so they stay visible when the minimap
+-- cluster is faded to 0. While the cluster sits at 0, hide the Minimap
+-- itself and show it again as soon as the alpha leaves 0. The cluster stays
+-- shown, so mouseover still works on it. Hide/Show is skipped in combat if
+-- the Minimap is protected there; PLAYER_REGEN_ENABLED syncs it again.
+local minimapHiddenByAddon = false
+
+function MouseoverFrameFading:SyncMinimapVisibility(frame)
+  if not Minimap or not MinimapCluster or (frame and frame ~= MinimapCluster) then
+    return
+  end
+  local alpha = getNormalizedFrameAlpha(MinimapCluster)
+  if alpha == nil then
+    return
+  end
+  local shouldHide = alpha <= 0
+  if shouldHide == minimapHiddenByAddon then
+    return
+  end
+  if InCombatLockdown() and Minimap:IsProtected() then
+    return
+  end
+  if shouldHide then
+    if Minimap:IsShown() then
+      Minimap:Hide()
+      minimapHiddenByAddon = true
+    end
+  else
+    minimapHiddenByAddon = false
+    Minimap:Show()
+  end
+end
+
+function MouseoverFrameFading:InstallMinimapHook()
+  if Minimap then
+    -- Something else showed the Minimap again (e.g. Edit Mode): leave it.
+    Minimap:HookScript("OnShow", function()
+      minimapHiddenByAddon = false
+    end)
+  end
+end
+
 local MOUSEOVER_CACHE_TTL = 0.05
 local mouseoverCache = {}
 
@@ -502,6 +545,9 @@ fadeDriver:SetScript("OnUpdate", function()
       end
       local progress = math.min((now - fade.startTime) / fade.duration, 1)
       frame:SetAlpha(fade.from + (fade.to - fade.from) * progress)
+      if frame == MinimapCluster then
+        MouseoverFrameFading:SyncMinimapVisibility(frame)
+      end
       if progress >= 1 then
         finishedFades[#finishedFades + 1] = frame
       end
@@ -534,6 +580,7 @@ local function StartFade(frame, startAlpha, endAlpha, duration, finishedFunc, de
 
   if (not delay or delay <= 0) and (not duration or duration <= 0 or startAlpha == endAlpha) then
     frame:SetAlpha(endAlpha)
+    MouseoverFrameFading:SyncMinimapVisibility(frame)
     if finishedFunc then
       finishedFunc()
     end
@@ -739,6 +786,7 @@ end
 
 function MouseoverFrameFading:InstallHooks()
   SpellFlyout:HookScript("OnShow", SpellFlyoutOnShow)
+  MouseoverFrameFading:InstallMinimapHook()
 end
 
 function MouseoverFrameFading:Disable()
