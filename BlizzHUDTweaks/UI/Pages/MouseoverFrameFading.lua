@@ -376,6 +376,23 @@ local function getFrameCard(frameName)
     return card
   end
 
+  if frameName == "MinimapCluster" then
+    rows[#rows + 1] = {
+      type = "checkbox",
+      label = "Keep pins visible",
+      tooltip = "Keeps the minimap pins (gathering nodes, nearby quest givers and quest turn-ins) visible when the Minimap is faded to 0%. " ..
+        "Pins of other addons fade with the Minimap.",
+      layout = true,
+      get = function()
+        return Options:GetValue(Info("KeepPinsVisible", frameName))
+      end,
+      set = function(value)
+        Options:SetValue(Info("KeepPinsVisible", frameName), value)
+        MouseoverFrameFading:SyncMinimapVisibility()
+      end
+    }
+  end
+
   rows[#rows + 1] = {
     type = "checkbox",
     label = "Use global options",
@@ -1165,6 +1182,7 @@ function MouseoverFrameFading:CopyFrom(info, value)
     copy.description = toFrameOptions.description
     copy.Custom = toFrameOptions.Custom
     copy.Hidden = toFrameOptions.Hidden
+    copy.KeepPinsVisible = toFrameOptions.KeepPinsVisible
     copy.UseGlobalOptions = false
     addon:GetProfileDB()[info.arg] = copy
     MouseoverFrameFading:RefreshFrameAlphas()

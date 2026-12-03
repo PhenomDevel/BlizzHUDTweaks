@@ -341,7 +341,15 @@ end
 -- itself and show it again as soon as the alpha leaves 0. The cluster stays
 -- shown, so mouseover still works on it. Hide/Show is skipped in combat if
 -- the Minimap is protected there; PLAYER_REGEN_ENABLED syncs it again.
+-- With "Keep pins visible" the Minimap stays shown, so the pins it draws
+-- itself stay visible at 0 (pins of other addons fade with the Minimap).
 local minimapHiddenByAddon = false
+
+local function keepMinimapPinsVisible()
+  local profile = addon:GetProfileDB()
+  local options = profile and profile["MinimapCluster"]
+  return type(options) == "table" and options.KeepPinsVisible and true or false
+end
 
 function MouseoverFrameFading:SyncMinimapVisibility(frame)
   if not Minimap or not MinimapCluster or (frame and frame ~= MinimapCluster) then
@@ -351,7 +359,7 @@ function MouseoverFrameFading:SyncMinimapVisibility(frame)
   if alpha == nil then
     return
   end
-  local shouldHide = alpha <= 0
+  local shouldHide = alpha <= 0 and not keepMinimapPinsVisible()
   if shouldHide == minimapHiddenByAddon then
     return
   end

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Frame Fading: new Minimap option "Keep pins visible" (off by default). When on, the minimap pins (gathering nodes, nearby quest givers and quest turn-ins) stay visible while the Minimap is faded to 0%, like before v3.10.1. Pins of other addons still fade with the Minimap.
+
 ## v3.10.1 (2026-11-29)
 
 - Frame Fading: when the Minimap is faded to 0%, the minimap pins (gathering nodes, nearby quest givers and quest turn-ins) are hidden as well. Before, they stayed visible on an otherwise invisible minimap.
