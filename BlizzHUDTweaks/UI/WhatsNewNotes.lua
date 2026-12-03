@@ -6,6 +6,13 @@ local _, BlizzHUDTweaks = ...
 -- are section headings.
 BlizzHUDTweaks.whatsNew = {
   {
+    version = "3.11.0",
+    notes = {
+      "# Frame Fading",
+      "New Minimap option {Keep pins visible} (off by default): gathering nodes and nearby quest givers stay visible while the Minimap is faded to 0%"
+    }
+  },
+  {
     version = "3.10.0",
     notes = {
       "# Frame Fading",
