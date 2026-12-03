@@ -149,7 +149,10 @@ local defaultConfig = {
       displayName = "Zone Ability Frame"
     },
     ["MinimapCluster"] = {
-      displayName = "Minimap"
+      displayName = "Minimap",
+      -- Keep the Minimap shown at 0% so its pins stay visible (see
+      -- MouseoverFrameFading:SyncMinimapVisibility).
+      KeepPinsVisible = false
     },
     ["MainStatusTrackingBarContainer"] = {
       displayName = "Experience Bar"
