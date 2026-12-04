@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **⚠️ Important – Minimap fading changed:** the Minimap now uses its own fade settings by default ("Use global settings" off, no fading out of combat), like the Buff Frame, Debuff Frame and Objective Tracker. A bug made it follow the global settings until now. If you never changed the Minimap's own settings, it now stays fully visible out of combat. To get the old behaviour back, open Frame Fading → Minimap and turn "Use global settings" on again.
+
 ## v3.11.0 (2026-12-03)
 
 - Frame Fading: new Minimap option "Keep pins visible" (off by default). When on, the minimap pins (gathering nodes, nearby quest givers and quest turn-ins) stay visible while the Minimap is faded to 0%, like before v3.10.1. Pins of other addons still fade with the Minimap.
