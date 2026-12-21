@@ -154,6 +154,28 @@ local function restoreMouseoverFade(forced)
   end
 end
 
+-- Hidden frames are not faded, so a target or focus frame that appears still
+-- has the alpha from when it was hidden, e.g. the out of combat alpha when the
+-- target is selected during a fight. Refresh on the next frame, when Blizzard
+-- has shown it.
+local shownFramesRefreshQueued = false
+
+local function queueShownFramesRefresh()
+  if shownFramesRefreshQueued or not addon:IsEnabled() then
+    return
+  end
+  shownFramesRefreshQueued = true
+  C_Timer.After(
+    0,
+    function()
+      shownFramesRefreshQueued = false
+      if addon:IsEnabled() then
+        restoreMouseoverFade()
+      end
+    end
+  )
+end
+
 local eventsToRegister = {
   "PLAYER_LOGIN",
   "PLAYER_REGEN_ENABLED",
@@ -170,6 +192,8 @@ local eventsToRegister = {
   "PLAYER_CONTROL_LOST",
   "PLAYER_CONTROL_GAINED",
   "PLAYER_TARGET_CHANGED",
+  "PLAYER_FOCUS_CHANGED",
+  "UNIT_TARGET",
   "CHAT_MSG_COMBAT_XP_GAIN",
   "UPDATE_SHAPESHIFT_FORM"
 }
@@ -377,10 +401,20 @@ end
 
 function EventHandler:PLAYER_TARGET_CHANGED()
   BlizzHUDTweaks.hasTarget = UnitExists("target")
-  if addon:IsEnabled() and not BlizzHUDTweaks.inCombat then
+  if addon:IsEnabled() then
+    restoreMouseoverFade(not BlizzHUDTweaks.inCombat)
+    queueShownFramesRefresh()
+  end
+end
 
-    local forced = not BlizzHUDTweaks.inCombat
-    restoreMouseoverFade(forced)
+function EventHandler:PLAYER_FOCUS_CHANGED()
+  queueShownFramesRefresh()
+end
+
+-- Shows or hides the target of target and the target of focus.
+function EventHandler:UNIT_TARGET(_, unit)
+  if unit == "target" or unit == "focus" then
+    queueShownFramesRefresh()
   end
 end
 

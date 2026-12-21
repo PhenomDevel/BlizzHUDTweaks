@@ -5,6 +5,11 @@
 - **⚠️ Important – Minimap fading changed:** the Minimap now uses its own fade settings by default ("Use global options" off, no fading out of combat), like the Buff Frame, Debuff Frame and Objective Tracker. A bug made it follow the global settings until now. What to do if you want the Minimap to fade out of combat again (Frame Fading → Minimap):
   - You never changed the Minimap's settings: it now stays fully visible out of combat. Turn "Use global options" on to get the old behaviour back.
   - The Minimap already uses its own settings: "Out of Combat" may be off now, because its default changed. Turn it on again; your alpha value is kept.
+- Frame Fading: target, focus and their target frames that appear during combat now get the right alpha instead of keeping the one from before the fight (at 0% they stayed invisible).
+- Frame Fading: turning off "Fade on mouseover" or "Allow mouseover fade in combat" is now always respected. Frames could stay at 100% when combat started or ended with the mouse over them.
+- Frame Links: single frames can be unlinked again. Frames you unlinked earlier are now really unlinked.
+- Action Bars: the padding option and switching profiles no longer put bars with uneven rows (e.g. 10 buttons in 3 rows) into a single row.
+- Chat Flash: "Reset" turns the whisper, party, raid and guild channels back on instead of off.
 
 ## v3.11.0 (2026-12-03)
 

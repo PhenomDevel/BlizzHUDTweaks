@@ -612,7 +612,9 @@ end
 
 local function resetOption(option)
   local profile = addon:GetProfileDB()
-  profile[option.optionName] = nil
+  -- AceDB fills in defaults only when a profile is loaded, so options that are
+  -- on by default need their value here.
+  profile[option.optionName] = option.default
   if option.type == "actionbarpaddinggroup" then
     profile[option.optionName .. "Enabled"] = nil
   end
