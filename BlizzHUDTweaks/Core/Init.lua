@@ -525,7 +525,7 @@ do
         frameOptions["UpdateInterval"] = 0.2
       end
 
-      if tContains({"Minimap", "BuffFrame", "DebuffFrame", "ObjectiveTrackerFrame"}, frameName) then
+      if tContains({"MinimapCluster", "BuffFrame", "DebuffFrame", "ObjectiveTrackerFrame"}, frameName) then
         frameOptions["UseGlobalOptions"] = false
         frameOptions["FadeOutOfCombat"] = false
       end
