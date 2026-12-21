@@ -1199,7 +1199,27 @@ function MouseoverFrameFading:SetFadeSliderValue(info, value)
   MouseoverFrameFading:RefreshFrameAlphas()
 end
 
+-- Takes a frame out of its link group; the other frames stay linked.
+local function unlinkFrame(profile, frameName, otherFrameName)
+  local groups = {profile[frameName .. "LinkedFrames"] or {}, profile[otherFrameName .. "LinkedFrames"] or {}}
+  profile[frameName .. "LinkedFrames"] = {}
+  for _, group in ipairs(groups) do
+    group[frameName] = nil
+    for linkedName in pairs(group) do
+      local links = profile[linkedName .. "LinkedFrames"]
+      if links then
+        links[frameName] = nil
+      end
+    end
+  end
+end
+
 function MouseoverFrameFading:SetMultiselectValue(info, selectedValue, value)
+  if not value then
+    unlinkFrame(addon:GetProfileDB(), selectedValue, info.arg)
+    return
+  end
+
   if not addon:GetProfileDB()[info[#info]] then
     addon:GetProfileDB()[info[#info]] = {}
   end

@@ -18,6 +18,13 @@ local function getButtonSizeForActionbar(actionbar)
   end
 end
 
+-- Buttons per row (per column on vertical bars) and the number of rows, split
+-- like Blizzard does: 10 buttons in 3 rows are 4 + 4 + 2.
+local function getGridSize(actionbar)
+  local stride = math.max(1, math.ceil(actionbar.numButtonsShowable / actionbar.numRows))
+  return stride, math.ceil(actionbar.numButtonsShowable / stride)
+end
+
 -- Length of `count` buttons in a line, including the padding between them.
 local function lineLength(actionbar, count, padding)
   local buttonScale = actionbar.settingMap[3].displayValue / 100
@@ -27,8 +34,8 @@ end
 local function setActionbarWidth(actionbar, padding)
   if actionbar.settingMap and isActionbarInitialized(actionbar) then
     padding = padding or actionbar.buttonPadding or actionbar.minButtonPadding or 0
-    local buttonsPerLine = actionbar.isHorizontal and actionbar.numButtonsShowable / actionbar.numRows or actionbar.numRows
-    actionbar:SetWidth(lineLength(actionbar, buttonsPerLine, padding))
+    local stride, lines = getGridSize(actionbar)
+    actionbar:SetWidth(lineLength(actionbar, actionbar.isHorizontal and stride or lines, padding))
   end
 end
 
@@ -36,8 +43,8 @@ end
 local function setActionbarHeight(actionbar, padding)
   if actionbar.settingMap and isActionbarInitialized(actionbar) and actionbar.numRows ~= 1 then
     padding = padding or actionbar.buttonPadding or actionbar.minButtonPadding or 0
-    local buttonsPerLine = actionbar.isHorizontal and actionbar.numRows or actionbar.numButtonsShowable / actionbar.numRows
-    actionbar:SetHeight(lineLength(actionbar, buttonsPerLine, padding))
+    local stride, lines = getGridSize(actionbar)
+    actionbar:SetHeight(lineLength(actionbar, actionbar.isHorizontal and lines or stride, padding))
   end
 end
 
@@ -51,7 +58,7 @@ local function restoreActionbarButtons(options, actionbar, padding)
 
   local horizontal = actionbar.isHorizontal
   local point = horizontal and "BOTTOMLEFT" or "TOPLEFT"
-  local numCols = actionbar.numButtonsShowable / actionbar.numRows
+  local stride = getGridSize(actionbar)
 
   local veryFirstButton = _G[options.actionButtonName .. 1]
   veryFirstButton:SetParent(actionbar)
@@ -59,8 +66,8 @@ local function restoreActionbarButtons(options, actionbar, padding)
 
   for i = 2, actionbar.numButtonsShowable, 1 do
     local currentButton = _G[options.actionButtonName .. i]
-    if math.fmod(i - 1, numCols) == 0 then
-      local firstButtonPreviousRow = _G[options.actionButtonName .. (i - numCols)]
+    if math.fmod(i - 1, stride) == 0 then
+      local firstButtonPreviousRow = _G[options.actionButtonName .. (i - stride)]
       if horizontal then
         currentButton:SetPoint(point, firstButtonPreviousRow, "TOPLEFT", 0, padding)
       else

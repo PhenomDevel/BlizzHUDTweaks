@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Frame Fading: target, focus and their target frames that appear during combat now get the right alpha instead of keeping the one from before the fight (at 0% they stayed invisible).
+- Frame Fading: turning off "Fade on mouseover" or "Allow mouseover fade in combat" is now always respected. Frames could stay at 100% when combat started or ended with the mouse over them.
+- Frame Links: single frames can be unlinked again. Frames you unlinked earlier are now really unlinked.
+- Action Bars: the padding option and switching profiles no longer put bars with uneven rows (e.g. 10 buttons in 3 rows) into a single row.
+- Chat Flash: "Reset" turns the whisper, party, raid and guild channels back on instead of off.
+
 ## v3.11.0 (2026-12-03)
 
 - Frame Fading: new Minimap option "Keep pins visible" (off by default). When on, the minimap pins (gathering nodes, nearby quest givers and quest turn-ins) stay visible while the Minimap is faded to 0%, like before v3.10.1. Pins of other addons still fade with the Minimap.

@@ -681,14 +681,14 @@ function MouseoverFrameFading:Fade(frame, currentAlpha, targetAlpha, duration, d
   end
 end
 
-function MouseoverFrameFading:MouseoverFadingEnabled(frameOptions)
-  if frameOptions.UseGlobalOptions then
-    local profile = addon:GetProfileDB()
-    local globalOptions = profile["*Global*"]
-    return globalOptions.MouseOverFadeEnabled
-  else
-    return frameOptions.MouseOverFadeEnabled
+-- Whether the mouse over a frame shows it right now: the mouseover fade is on
+-- and, in combat, allowed there.
+local function mouseoverApplies(globalOptions, frameOptions)
+  local options = frameOptions.UseGlobalOptions and globalOptions or frameOptions
+  if BlizzHUDTweaks.inCombat and not options.MouseOverInCombat then
+    return false
   end
+  return options.MouseOverFadeEnabled and true or false
 end
 
 local mouseoverFrames = {}
@@ -696,7 +696,6 @@ local mouseoverFrames = {}
 function MouseoverFrameFading:RefreshMouseoverFrameAlphas()
   if addon:IsEnabled() and MouseoverFrameFading:IsEnabled() then
     local profile = addon:GetProfileDB()
-    local inCombat = BlizzHUDTweaks.inCombat
     local globalOptions = profile["*Global*"]
 
     local mapping = addon:GetFrameMapping()
@@ -711,23 +710,20 @@ function MouseoverFrameFading:RefreshMouseoverFrameAlphas()
     for frameName, frameMappingOptions in pairs(mapping) do
       local frameOptions = profile[frameName]
       if frameOptions then
-        if frameOptions.Enabled and frameMappingOptions.mainFrame and MouseoverFrameFading:MouseoverFadingEnabled(frameOptions) then
-          local isMouseover = determineMouseOver(profile, frameName, frameMappingOptions)
+        if frameOptions.Enabled and frameMappingOptions.mainFrame then
+          local applies = mouseoverApplies(globalOptions, frameOptions)
+          local isMouseover = applies and determineMouseOver(profile, frameName, frameMappingOptions)
           local currentAlpha = getNormalizedFrameAlpha(frameMappingOptions.mainFrame)
           local fadeDuration = MouseoverFrameFading:DetermineFadeDuration(globalOptions, frameOptions)
 
           if isMouseover and not mouseoverFrames[frameMappingOptions.mainFrame] then
             mouseoverHoldUntil[frameMappingOptions.mainFrame] = nil
-            if not inCombat then
-              self:Fade(frameMappingOptions.mainFrame, currentAlpha, 1, fadeDuration)
-              fadeSubFrames(frameMappingOptions.subFrames, currentAlpha, 1, fadeDuration)
-            elseif (frameOptions.UseGlobalOptions and globalOptions.MouseOverInCombat) or (not frameOptions.UseGlobalOptions and frameOptions.MouseOverInCombat) then
-              self:Fade(frameMappingOptions.mainFrame, currentAlpha, 1, fadeDuration)
-              fadeSubFrames(frameMappingOptions.subFrames, currentAlpha, 1, fadeDuration)
-            end
+            self:Fade(frameMappingOptions.mainFrame, currentAlpha, 1, fadeDuration)
+            fadeSubFrames(frameMappingOptions.subFrames, currentAlpha, 1, fadeDuration)
           elseif not isMouseover and mouseoverFrames[frameMappingOptions.mainFrame] then
             local targetAlpha = determineTargetAlpha(globalOptions, frameOptions)
-            local delay = determineMouseoverFadeDelay(globalOptions, frameOptions)
+            -- No delay if the mouse is still there but does not count anymore.
+            local delay = applies and determineMouseoverFadeDelay(globalOptions, frameOptions) or 0
             if delay > 0 and currentAlpha ~= targetAlpha then
               mouseoverHoldUntil[frameMappingOptions.mainFrame] = GetTime() + delay
             end
@@ -762,7 +758,7 @@ function MouseoverFrameFading:RefreshFrameAlphas(forced, useFadeDelay)
       local frameOptions = profile[frameName]
       -- Disabled frames are skipped before their target alpha is computed.
       if frameOptions and frameOptions.Enabled and shouldFade(frameMappingOptions.mainFrame, globalOptions, frameOptions) then
-        local isMouseover = determineMouseOver(profile, frameName, frameMappingOptions)
+        local isMouseover = mouseoverApplies(globalOptions, frameOptions) and determineMouseOver(profile, frameName, frameMappingOptions)
 
         local fadeDuration = MouseoverFrameFading:DetermineFadeDuration(globalOptions, frameOptions)
         local currentAlpha = getNormalizedFrameAlpha(frameMappingOptions.mainFrame)

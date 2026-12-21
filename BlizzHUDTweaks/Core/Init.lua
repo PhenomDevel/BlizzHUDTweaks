@@ -705,6 +705,29 @@ local function loadCustomFrames(profile)
   end
 end
 
+-- Unlinking frames used to store `false` instead of removing the link, so the
+-- frames stayed linked. Removes these entries; a frame that is `false` in its
+-- own table was the one that got unlinked and loses its other links.
+local function cleanupFrameLinks(profile)
+  local cleaned = {}
+  for key, links in pairs(profile) do
+    if type(key) == "string" and type(links) == "table" and key:sub(-#LINKED_FRAMES_SUFFIX) == LINKED_FRAMES_SUFFIX then
+      local frameName = key:sub(1, -#LINKED_FRAMES_SUFFIX - 1)
+      cleaned[key] = {}
+      if links[frameName] ~= false then
+        for linkedName, linked in pairs(links) do
+          if linked then
+            cleaned[key][linkedName] = true
+          end
+        end
+      end
+    end
+  end
+  for key, links in pairs(cleaned) do
+    profile[key] = links
+  end
+end
+
 local function cleanupNonsense(profile)
   -- Make durabilityFrame and VehicleFrame accessable everytime not only when EME is loaded
   showFrameOptions(profile, {{name = "DurabilityFrame"}, {name = "VehicleSeatIndicator"}})
@@ -843,6 +866,7 @@ function addon:LoadProfile()
   updateFramesForLoadedAddons(self.db.profile)
   updateForeverOnlyFrames(self.db.profile)
   loadCustomFrames(self.db.profile)
+  cleanupFrameLinks(self.db.profile)
 
   if addon:IsEnabled() then
     MouseoverFrameFading:RefreshFrameAlphas()
@@ -904,6 +928,7 @@ function addon:OnInitialize()
   updateFramesForLoadedAddons(self.db.profile)
   updateForeverOnlyFrames(self.db.profile)
   loadCustomFrames(self.db.profile)
+  cleanupFrameLinks(self.db.profile)
 
   -- Remove in the future
   cleanupNonsense(self.db.profile)
