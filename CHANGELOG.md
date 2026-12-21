@@ -2,7 +2,9 @@
 
 ## Unreleased
 
-- **⚠️ Important – Minimap fading changed:** the Minimap now uses its own fade settings by default ("Use global settings" off, no fading out of combat), like the Buff Frame, Debuff Frame and Objective Tracker. A bug made it follow the global settings until now. If you never changed the Minimap's own settings, it now stays fully visible out of combat. To get the old behaviour back, open Frame Fading → Minimap and turn "Use global settings" on again.
+- **⚠️ Important – Minimap fading changed:** the Minimap now uses its own fade settings by default ("Use global options" off, no fading out of combat), like the Buff Frame, Debuff Frame and Objective Tracker. A bug made it follow the global settings until now. What to do if you want the Minimap to fade out of combat again (Frame Fading → Minimap):
+  - You never changed the Minimap's settings: it now stays fully visible out of combat. Turn "Use global options" on to get the old behaviour back.
+  - The Minimap already uses its own settings: "Out of Combat" may be off now, because its default changed. Turn it on again; your alpha value is kept.
 
 ## v3.11.0 (2026-12-03)
 
