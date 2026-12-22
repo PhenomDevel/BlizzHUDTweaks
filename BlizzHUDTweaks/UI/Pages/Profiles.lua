@@ -86,6 +86,8 @@ function Profiles:ImportProfile(s, profileName)
   end
 
   addon.db:SetProfile(profileName)
+  -- An existing profile is replaced, nothing of it is kept.
+  addon.db:ResetProfile(true, true)
   for key, value in pairs(profileData) do
     addon.db.profile[key] = value
   end
@@ -258,6 +260,16 @@ local function getImportStatusRow()
   return {type = "notice", tone = "ok", label = ("Valid export string with settings for %d frames."):format(result)}
 end
 
+local function importProfile()
+  local success, result = Profiles:ImportProfile(importString, importProfileName)
+  if success then
+    importString, importProfileName, importError = "", "", nil
+    exportString = ""
+  else
+    importError = result
+  end
+end
+
 local function getImportCard()
   local rows = {
     {
@@ -297,12 +309,18 @@ local function getImportCard()
     buttonText = "Import",
     layout = true,
     onClick = function()
-      local success, result = Profiles:ImportProfile(importString, importProfileName)
-      if success then
-        importString, importProfileName, importError = "", "", nil
-        exportString = ""
+      local name = strtrim(importProfileName or "")
+      if Profiles:CheckImportString(importString) and tContains(addon.db:GetProfiles(), name) then
+        Options:Confirm(
+          ('Overwrite the profile "%s" with the import?\nThe current settings of "%s" are lost.'):format(name, name),
+          "Overwrite",
+          function()
+            importProfile()
+            Options:Refresh()
+          end
+        )
       else
-        importError = result
+        importProfile()
       end
     end
   }

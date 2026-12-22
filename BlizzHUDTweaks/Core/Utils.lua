@@ -50,9 +50,19 @@ function addon:tClone(orig, copies)
   return copy
 end
 
-function addon:IsMounted()
-  return IsMounted() or ( GetShapeshiftForm() == 3 )
+-- Form IDs (not the position in the stance bar, which depends on the class
+-- and the learned forms): travel, aquatic, flight and swift flight form.
+local travelFormIds = {[3] = true, [4] = true, [27] = true, [29] = true}
+
+function addon:IsInTravelForm()
+  local formId = GetShapeshiftFormID()
+  return formId ~= nil and travelFormIds[formId] or false
 end
+
+function addon:IsMounted()
+  return IsMounted() or addon:IsInTravelForm()
+end
+
 -- Player housing (neighborhoods) only exists in Retail. WoW: Forever runs on
 -- the mainline client too, but with a 1.x interface version.
 local hasHousing = select(4, GetBuildInfo()) >= 110000
