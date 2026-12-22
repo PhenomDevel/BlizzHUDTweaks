@@ -246,17 +246,17 @@ local function determineTargetAlpha(globalOptions, frameOptions)
     alpha, condition = inCombatAlphaValue(globalOptions, frameOptions), "FadeInCombat"
   elseif hasTarget and inCombatFadeActive(globalOptions, frameOptions) and treatTargetFadeActive(globalOptions, frameOptions) then
     alpha, condition = treatTargetAsCombatAlphaValue(globalOptions, frameOptions), "TreatTargetLikeInCombat"
-  elseif mountedFadeActive(globalOptions, frameOptions) and isMountedOrOnTaxi(globalOptions, frameOptions) then
+  elseif not inCombat and mountedFadeActive(globalOptions, frameOptions) and isMountedOrOnTaxi(globalOptions, frameOptions) then
     alpha, condition = mountedAlphaValue(globalOptions, frameOptions), "FadeWhileMounted"
   elseif recovering and recoveringFadeActive(globalOptions, frameOptions) then
     alpha, condition = recoveringAlphaValue(globalOptions, frameOptions), "FadeWhileRecovering"
   elseif inNeighborhood and neighborhoodFadeActive(globalOptions, frameOptions) then
     alpha, condition = neighborhoodAlphaValue(globalOptions, frameOptions), "FadeInNeighborhood"
-  elseif select(2, EventHandler:GetInstanceInfo()) ~= "none" and instancedAreaFadeActive(globalOptions, frameOptions) then
+  elseif not inCombat and select(2, EventHandler:GetInstanceInfo()) ~= "none" and instancedAreaFadeActive(globalOptions, frameOptions) then
     alpha, condition = instancedAreaAlphaValue(globalOptions, frameOptions), "FadeInInstancedArea"
   elseif isResting and restedAreaFadeActive(globalOptions, frameOptions) then
     alpha, condition = restedAreaAlphaValue(globalOptions, frameOptions), "FadeInRestedArea"
-  else
+  elseif not inCombat then
     alpha = outOfCombatAlphaValue(globalOptions, frameOptions)
     if alpha then
       condition = "FadeOutOfCombat"
