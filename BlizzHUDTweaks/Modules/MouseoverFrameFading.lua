@@ -104,7 +104,7 @@ local function isMountedOrOnTaxi(globalOptions, frameOptions)
     return true
   end
   local options = frameOptions.UseGlobalOptions and globalOptions or frameOptions
-  return options.MountedIncludeTravelForm and GetShapeshiftForm() == 3
+  return options.MountedIncludeTravelForm and addon:IsInTravelForm()
 end
 
 local function recoveringAlphaValue(globalOptions, frameOptions)
@@ -246,17 +246,17 @@ local function determineTargetAlpha(globalOptions, frameOptions)
     alpha, condition = inCombatAlphaValue(globalOptions, frameOptions), "FadeInCombat"
   elseif hasTarget and inCombatFadeActive(globalOptions, frameOptions) and treatTargetFadeActive(globalOptions, frameOptions) then
     alpha, condition = treatTargetAsCombatAlphaValue(globalOptions, frameOptions), "TreatTargetLikeInCombat"
-  elseif mountedFadeActive(globalOptions, frameOptions) and isMountedOrOnTaxi(globalOptions, frameOptions) then
+  elseif not inCombat and mountedFadeActive(globalOptions, frameOptions) and isMountedOrOnTaxi(globalOptions, frameOptions) then
     alpha, condition = mountedAlphaValue(globalOptions, frameOptions), "FadeWhileMounted"
   elseif recovering and recoveringFadeActive(globalOptions, frameOptions) then
     alpha, condition = recoveringAlphaValue(globalOptions, frameOptions), "FadeWhileRecovering"
   elseif inNeighborhood and neighborhoodFadeActive(globalOptions, frameOptions) then
     alpha, condition = neighborhoodAlphaValue(globalOptions, frameOptions), "FadeInNeighborhood"
-  elseif select(2, EventHandler:GetInstanceInfo()) ~= "none" and instancedAreaFadeActive(globalOptions, frameOptions) then
+  elseif not inCombat and select(2, EventHandler:GetInstanceInfo()) ~= "none" and instancedAreaFadeActive(globalOptions, frameOptions) then
     alpha, condition = instancedAreaAlphaValue(globalOptions, frameOptions), "FadeInInstancedArea"
   elseif isResting and restedAreaFadeActive(globalOptions, frameOptions) then
     alpha, condition = restedAreaAlphaValue(globalOptions, frameOptions), "FadeInRestedArea"
-  else
+  elseif not inCombat then
     alpha = outOfCombatAlphaValue(globalOptions, frameOptions)
     if alpha then
       condition = "FadeOutOfCombat"
@@ -407,6 +407,11 @@ local linkedFramesKeys = setmetatable({}, {
   end
 })
 
+local function isMappingMouseover(frameMappingOptions)
+  return frameMappingOptions.mainFrame:IsMouseOver()
+    or (frameMappingOptions.isMouseover and frameMappingOptions.isMouseover(frameMappingOptions))
+end
+
 -- Cache entries are reused, so the update ticker does not create garbage.
 local function setMouseoverCache(frameName, value, now)
   local entry = mouseoverCache[frameName]
@@ -428,8 +433,7 @@ local function determineMouseOver(profile, frameName, frameOptions)
   local mapping = addon:GetFrameMapping()
   local linkedFrames = profile[linkedFramesKeys[frameName]]
   local mainFrame = frameOptions.mainFrame
-  local fallback = mainFrame.__BlizzHUDTweaksForceMouseover or mainFrame:IsMouseOver()
-    or (frameOptions.isMouseover and frameOptions.isMouseover(frameOptions))
+  local fallback = mainFrame.__BlizzHUDTweaksForceMouseover or isMappingMouseover(frameOptions)
 
   if fallback then
     return setMouseoverCache(frameName, true, now)
@@ -469,7 +473,7 @@ local function determineMouseOver(profile, frameName, frameOptions)
       local frameProfile = profile[linkedFrameName]
       if frameProfile and frameProfile.Enabled then
         local linkedFrame = mapping[linkedFrameName]
-        if linkedFrame and linkedFrame.mainFrame and linkedFrame.mainFrame:IsMouseOver() then
+        if linkedFrame and linkedFrame.mainFrame and isMappingMouseover(linkedFrame) then
           hasMouseover = true
           break
         end
@@ -788,7 +792,13 @@ function MouseoverFrameFading:RefreshFrameAlphas(forced, useFadeDelay)
   end
 end
 
+local hooksInstalled = false
+
 function MouseoverFrameFading:InstallHooks()
+  if hooksInstalled then
+    return
+  end
+  hooksInstalled = true
   SpellFlyout:HookScript("OnShow", SpellFlyoutOnShow)
   MouseoverFrameFading:InstallMinimapHook()
 end
@@ -803,6 +813,9 @@ function MouseoverFrameFading:Disable()
 end
 
 function MouseoverFrameFading:Enable()
+  if addon:IsEnabled() and MouseoverFrameFading:IsEnabled() then
+    MouseoverFrameFading:InstallHooks()
+  end
   MouseoverFrameFading:RefreshFrameAlphas(true, false)
   --@debug@
   addon:Print("Enabled Module", addon:ColoredString("MouseoverFrameFading", "fcba03"))

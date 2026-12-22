@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+- **Frame Fading in combat changed:** "Out of Combat", "Mounted" and "Instanced Area" no longer apply during combat, as their descriptions say. If "In Combat" is off for a frame, it is now fully visible in combat instead of keeping one of these alphas. To keep a frame faded in combat, turn "In Combat" on and set its alpha.
+- Frame Fading: conditions for travel form and mounts now recognise the druid travel, aquatic and flight forms themselves. Before, any class's third stance or form counted.
+- Frame Fading: linked frames now also show up while you type in the chat or hover a chat window or the totem flyout.
+- Frame Fading: "Copy From" copies the values a frame really uses, also when it follows the global options, and no longer turns the target frame on or off.
+- Profiles: switching to a profile with BlizzHUDTweaks turned off now resets everything. Switching profiles no longer prints "Disabled"/"Enabled" messages.
+- Profiles: importing into an existing profile asks first and then replaces it completely. Before, some of the old settings stayed.
+- Miscellaneous: turning the module off or switching profiles only undoes what the addon changed. Before, it could show names and levels hidden by the game and set font sizes to 10.
+- Modules: turning the addon or a module on after logging in with it turned off now works without a /reload.
+- Action Bars: a padding overwrite left at its default value stays after loading screens and zone changes.
+- Objective Tracker and Experience Bar Flash: no longer flash while the Miscellaneous module is off.
+- Options: opening a page directly (e.g. "All settings" in Edit Mode) clears an active search.
+
 ## v3.11.1 (2026-12-22)
 
 - **⚠️ Important – Minimap fading changed:** the Minimap now uses its own fade settings by default ("Use global options" off, no fading out of combat), like the Buff Frame, Debuff Frame and Objective Tracker. A bug made it follow the global settings until now. What to do if you want the Minimap to fade out of combat again (Frame Fading → Minimap):

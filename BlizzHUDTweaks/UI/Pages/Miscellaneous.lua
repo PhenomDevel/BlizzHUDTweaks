@@ -2,13 +2,31 @@ local addon = LibStub("AceAddon-3.0"):GetAddon("BlizzHUDTweaks")
 local Options = addon:GetModule("Options")
 local Miscellaneous = addon:GetModule("Miscellaneous")
 
+-- Frames that were visible until this addon hid them; only those are shown
+-- again.
+local hiddenFrames = {}
+
+local function hideFrame(option)
+  local frame = option.frame
+  if frame and frame:IsShown() then
+    frame:Hide()
+    hiddenFrames[frame] = true
+  end
+end
+
+local function showFrame(option)
+  local frame = option.frame
+  if frame and hiddenFrames[frame] then
+    hiddenFrames[frame] = nil
+    frame:Show()
+  end
+end
+
 local function toggleFrame(option, _, value)
-  if option.frame then
-    if value then
-      option.frame:Hide()
-    else
-      option.frame:Show()
-    end
+  if value then
+    hideFrame(option)
+  else
+    showFrame(option)
   end
 end
 
@@ -37,18 +55,6 @@ end
 local function doNothing()
 end
 
-local function hideFrame(option)
-  if option.frame then
-    option.frame:Hide()
-  end
-end
-
-local function showFrame(option)
-  if option.frame then
-    option.frame:Show()
-  end
-end
-
 local function showFrames(option)
   if option.frames then
     for _, frame in ipairs(option.frames) do
@@ -65,12 +71,18 @@ local function isOptionActive(option)
 end
 
 local function resetFontSize(option)
-  overwriteFontSize(option, nil, 10)
+  -- pairs: some of the font strings do not exist in every client.
+  for _, frame in pairs(option.frames) do
+    Miscellaneous:ResetFontSize(frame)
+  end
 end
 
 local function resetActionbarPadding(option)
   local profile = addon:GetProfileDB()
   local actionbar = option.frame
+  if not Miscellaneous:IsActionbarChanged(actionbar) then
+    return
+  end
   local padding = actionbar.buttonPadding
 
   Miscellaneous:RestoreActionbarPadding(profile, option, padding, true)
@@ -89,7 +101,7 @@ Miscellaneous.options = {
         type = "input",
         setFn = overwriteText,
         restoreOriginalValueFn = function(option)
-          overwriteText(option, nil, option.getOriginalValueFn())
+          overwriteText(option, nil, "")
         end,
         getOriginalValueFn = function()
           return UnitName("player")
@@ -689,7 +701,7 @@ local function getActionbarPaddingRows(option)
         Options:SetValue(Info(enabledKey), value)
         local padding
         if value then
-          padding = addon:GetProfileDB()[option.optionName] or 2
+          padding = Miscellaneous:GetActionbarPadding(addon:GetProfileDB(), option)
         else
           padding = option.frame.buttonPadding
         end
