@@ -296,7 +296,7 @@ function EditModePanel:Render()
       bindToggle(
         rows.mouseover,
         "Fade on mouseover",
-        "Shows the frame at full alpha while the mouse is over it.",
+        "Shows the frame at its mouseover alpha (default 100%) while the mouse is over it.",
         function()
           return getValue(frameName, "MouseOverFadeEnabled")
         end,

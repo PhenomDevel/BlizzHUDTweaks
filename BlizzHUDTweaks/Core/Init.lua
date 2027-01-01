@@ -510,6 +510,7 @@ local function setFrameDefaultOptions(frameOptions)
   frameOptions["TreatTargetLikeInCombatTargetType"] = "both"
   frameOptions["MouseOverFadeEnabled"] = true
   frameOptions["MouseOverFadeDelay"] = 0
+  frameOptions["MouseOverAlpha"] = 1
 end
 
 do

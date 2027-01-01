@@ -473,6 +473,9 @@ local function getMouseoverCard(frameName, readOnly)
       "When activated you can mouseover action bars and frames while within combat to show the frame with full alpha."
     )
   }
+  local mouseoverAlpha = alphaRow(frameName, "MouseOverAlpha", "Alpha of the frame while the mouse is over it. The default is 100%.")
+  mouseoverAlpha.label = "Mouseover alpha"
+  rows[#rows + 1] = mouseoverAlpha
   local duration = valueRow("slider", frameName, "FadeDuration", "Fade Duration", "The duration how long the fade should take (fade in and out).")
   duration.min, duration.max, duration.step, duration.format = 0.05, 2, 0.05, secondsFormat(2)
   rows[#rows + 1] = duration
@@ -482,7 +485,7 @@ local function getMouseoverCard(frameName, readOnly)
     frameName,
     "MouseOverFadeDelay",
     "Delay after mouseover",
-    "How long the frame stays at full alpha after the mouse has left it, before it fades back. The default is 0 and fades right away."
+    "How long the frame stays at its mouseover alpha after the mouse has left it, before it fades back. The default is 0 and fades right away."
   )
   delay.min, delay.max, delay.step, delay.format = 0, 10, 0.5, secondsFormat(1)
   rows[#rows + 1] = delay
@@ -492,7 +495,7 @@ local function getMouseoverCard(frameName, readOnly)
 
   return {
     title = readOnly and "Mouseover  |cffa0a832· Global|r" or "Mouseover",
-    note = "Shows the frame at full alpha while the mouse is over it.",
+    note = "Shows the frame at its mouseover alpha (default 100%) while the mouse is over it.",
     rows = rows
   }
 end
@@ -599,7 +602,7 @@ local function getLiveText(frameName, liveFrame)
     text = ("No condition applies  ·  %s"):format(percent)
   end
   if MouseoverFrameFading:GetValue(Info("MouseOverFadeEnabled", frameName)) then
-    text = text .. "     |cff8f8f94Mouseover: 100%|r"
+    text = text .. ("     |cff8f8f94Mouseover: %d%%|r"):format(MouseoverFrameFading:GetFadeSliderValue(Info("MouseOverAlpha", frameName)))
   end
   return text
 end

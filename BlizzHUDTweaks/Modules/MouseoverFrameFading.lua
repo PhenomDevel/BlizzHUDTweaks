@@ -296,7 +296,7 @@ local function determineFadeDelay(globalOptions, frameOptions)
   return delay or 0
 end
 
--- Seconds a frame stays at full alpha after the mouse has left it.
+-- Seconds a frame stays at its mouseover alpha after the mouse has left it.
 local function determineMouseoverFadeDelay(globalOptions, frameOptions)
   local delay
 
@@ -309,7 +309,20 @@ local function determineMouseoverFadeDelay(globalOptions, frameOptions)
   return delay or 0
 end
 
--- mainFrame -> GetTime() until which the frame stays at full alpha after the
+-- Alpha a frame fades to while the mouse is over it (default 100%).
+local function determineMouseoverAlpha(globalOptions, frameOptions)
+  local alpha
+
+  if frameOptions.UseGlobalOptions then
+    alpha = globalOptions.MouseOverAlpha
+  else
+    alpha = frameOptions.MouseOverAlpha
+  end
+
+  return alpha or 1
+end
+
+-- mainFrame -> GetTime() until which the frame stays at its mouseover alpha after the
 -- mouse left it. Other refreshes (target change, zone, ...) keep this delay.
 local mouseoverHoldUntil = {}
 
@@ -717,9 +730,10 @@ function MouseoverFrameFading:RefreshMouseoverFrameAlphas()
           local fadeDuration = MouseoverFrameFading:DetermineFadeDuration(globalOptions, frameOptions)
 
           if isMouseover and not mouseoverFrames[frameMappingOptions.mainFrame] then
+            local mouseoverAlpha = determineMouseoverAlpha(globalOptions, frameOptions)
             mouseoverHoldUntil[frameMappingOptions.mainFrame] = nil
-            self:Fade(frameMappingOptions.mainFrame, currentAlpha, 1, fadeDuration)
-            fadeSubFrames(frameMappingOptions.subFrames, currentAlpha, 1, fadeDuration)
+            self:Fade(frameMappingOptions.mainFrame, currentAlpha, mouseoverAlpha, fadeDuration)
+            fadeSubFrames(frameMappingOptions.subFrames, currentAlpha, mouseoverAlpha, fadeDuration)
           elseif not isMouseover and mouseoverFrames[frameMappingOptions.mainFrame] then
             local targetAlpha = determineTargetAlpha(globalOptions, frameOptions)
             -- No delay if the mouse is still there but does not count anymore.
@@ -765,7 +779,7 @@ function MouseoverFrameFading:RefreshFrameAlphas(forced, useFadeDelay)
         local targetAlpha
 
         if isMouseover then
-          targetAlpha = 1
+          targetAlpha = determineMouseoverAlpha(globalOptions, frameOptions)
         else
           targetAlpha = determineTargetAlpha(globalOptions, frameOptions)
         end
