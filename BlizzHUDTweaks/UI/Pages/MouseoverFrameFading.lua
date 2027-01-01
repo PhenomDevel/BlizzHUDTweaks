@@ -1174,6 +1174,11 @@ function MouseoverFrameFading:CopyFrom(info, value)
     fromFrameOptions = addon:GetProfileDB()["*Global*"]
   end
 
+  -- A frame with the global settings: copy what it actually uses.
+  if fromFrameOptions and fromFrameOptions.UseGlobalOptions then
+    fromFrameOptions = addon:GetProfileDB()["*Global*"]
+  end
+
   if fromFrameOptions then
     local toFrameOptions = addon:GetProfileDB()[info.arg]
     local copy = addon:tClone(fromFrameOptions)
@@ -1181,6 +1186,7 @@ function MouseoverFrameFading:CopyFrom(info, value)
     copy.displayName = toFrameOptions.displayName
     copy.description = toFrameOptions.description
     copy.Custom = toFrameOptions.Custom
+    copy.Enabled = toFrameOptions.Enabled
     copy.Hidden = toFrameOptions.Hidden
     copy.KeepPinsVisible = toFrameOptions.KeepPinsVisible
     copy.UseGlobalOptions = false

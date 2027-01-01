@@ -1747,6 +1747,12 @@ function Options:Open(page, detail)
   end
   if page then
     state.page, state.detail = page, detail
+    -- Otherwise the results of an earlier search would cover the page.
+    if state.search ~= "" then
+      state.search = ""
+      searchBox:SetText("")
+    end
+    scroll:SetVerticalScroll(0)
   end
   if frame:IsShown() then
     Render()

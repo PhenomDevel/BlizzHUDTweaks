@@ -7,7 +7,7 @@ local addon = LibStub("AceAddon-3.0"):NewAddon("BlizzHUDTweaks", "AceConsole-3.0
 local EventHandler = addon:NewModule("EventHandler", "AceEvent-3.0")
 local Options = addon:NewModule("Options")
 local MouseoverFrameFading = addon:NewModule("MouseoverFrameFading")
-local Miscellaneous = addon:NewModule("Miscellaneous")
+addon:NewModule("Miscellaneous")
 addon:NewModule("Tooltip")
 addon:NewModule("Profiles")
 local LibDBIcon = LibStub:GetLibrary("LibDBIcon-1.0", true)
@@ -868,14 +868,12 @@ function addon:LoadProfile()
   loadCustomFrames(self.db.profile)
   cleanupFrameLinks(self.db.profile)
 
+  -- Undo what the previous profile did, also if the addon is off in this one.
+  Options:DisableAll(true)
   if addon:IsEnabled() then
-    MouseoverFrameFading:RefreshFrameAlphas()
-    addon:InitializeUpdateTicker()
-    Miscellaneous:RestoreAll(self.db.profile)
-    addon:RefreshOptionTables()
-    Options:DisableAll()
-    Options:EnableAll()
+    Options:EnableAll(true)
   end
+  addon:RefreshOptionTables()
 end
 
 function addon:ClearUpdateTicker()

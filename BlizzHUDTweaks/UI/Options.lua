@@ -6,20 +6,6 @@ local Miscellaneous = addon:GetModule("Miscellaneous")
 local Tooltip = addon:GetModule("Tooltip")
 local EventHandler = addon:GetModule("EventHandler")
 
-local eventsToRegister = {
-  "PLAYER_LOGIN",
-  "PLAYER_REGEN_ENABLED",
-  "PLAYER_REGEN_DISABLED",
-  "PLAYER_UPDATE_RESTING",
-  "PLAYER_TARGET_CHANGED",
-  "PLAYER_ENTERING_WORLD",
-  "PLAYER_TOTEM_UPDATE",
-  "PLAYER_SPECIALIZATION_CHANGED",
-  "ACTIONBAR_SLOT_CHANGED",
-  "UNIT_PET",
-  "ACTIONBAR_SHOWGRID"
-}
-
 -------------------------------------------------------------------------------
 -- Options window: General page and the module cards shared with the module pages
 
@@ -228,22 +214,28 @@ function Options:SetValue(info, value)
   end
 end
 
-function Options:DisableAll()
+-- `silent`: without chat messages, for switching profiles.
+function Options:DisableAll(silent)
   MouseoverFrameFading:Disable()
   Miscellaneous:Disable()
 
   addon:ClearUpdateTicker()
 
-  addon:Print("Disabled. To make sure everything is loaded correctly please /reload the UI")
+  if not silent then
+    addon:Print("Disabled. To make sure everything is loaded correctly please /reload the UI")
+  end
 end
 
-function Options:EnableAll()
-  EventHandler:RegisterEvents(eventsToRegister)
+function Options:EnableAll(silent)
+  EventHandler:Start()
 
   addon:InitializeUpdateTicker()
 
   Miscellaneous:Enable()
   MouseoverFrameFading:Enable()
+  Tooltip:InstallHooks()
 
-  addon:Print("Enabled")
+  if not silent then
+    addon:Print("Enabled")
+  end
 end

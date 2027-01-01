@@ -182,7 +182,7 @@ globals = {
   "GameTooltip_SetDefaultAnchor",
   "hooksecurefunc",
   "C_SpellBook",
-  "GetShapeshiftForm",
+  "GetShapeshiftFormID",
   "UIFrameFadeRemoveFrame",
   "UIFrameFade"
 }

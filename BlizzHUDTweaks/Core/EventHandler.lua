@@ -107,7 +107,9 @@ local function installKeyDownHandler()
       return
     end
 
-    MouseoverFrameFading:Toggle()
+    if addon:IsEnabled() then
+      MouseoverFrameFading:Toggle()
+    end
   end)
 
   keyDownHandlerInstalled = true
@@ -210,8 +212,8 @@ function EventHandler:GetInstanceInfo()
   return unpack(cachedInstanceInfo)
 end
 
-function EventHandler:RegisterEvents(forced)
-  if addon:IsEnabled() or forced then
+function EventHandler:RegisterEvents()
+  if addon:IsEnabled() then
     for _, event in ipairs(eventsToRegister) do
       if not registeredEvents[event] then
         EventHandler:RegisterEvent(event)
@@ -219,6 +221,23 @@ function EventHandler:RegisterEvents(forced)
       end
     end
   end
+end
+
+-- For enabling the addon after the login: registers the events and catches up
+-- on what they would have set until now.
+function EventHandler:Start()
+  EventHandler:RegisterEvents()
+
+  cachedInstanceInfo = nil
+  cachedIsResting = _IsResting("player")
+  updateNeighborhoodCache()
+  BlizzHUDTweaks.isResting = cachedIsResting
+  BlizzHUDTweaks.inNeighborhood = cachedInNeighborhood
+  BlizzHUDTweaks.inCombat = InCombatLockdown()
+  BlizzHUDTweaks.hasTarget = UnitExists("target")
+
+  addon:HideGCDFlash()
+  installKeyDownHandler()
 end
 
 function EventHandler:PLAYER_REGEN_ENABLED()

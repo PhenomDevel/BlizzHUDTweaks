@@ -84,6 +84,12 @@ local function restoreActionbarButtons(options, actionbar, padding)
   end
 end
 
+-- Action bars whose buttons were moved by this addon.
+local changedActionbars = {}
+
+-- The padding shown in the options as long as none was set.
+local DEFAULT_PADDING = 2
+
 local function overwritePaddingEnabled(profile, options)
   local enabled = profile[options.optionName .. "Enabled"]
   return enabled
@@ -92,19 +98,46 @@ end
 -------------------------------------------------------------------------------
 -- Public API
 
+-- Font string -> its size before it was overwritten.
+local originalFontSizes = {}
+
 function Miscellaneous:UpdateFontSize(frame, fontSize)
   if frame and fontSize then
-    local font, _, fontFlags = frame:GetFont()
+    local font, currentSize, fontFlags = frame:GetFont()
+    originalFontSizes[frame] = originalFontSizes[frame] or currentSize
     frame:SetFont(font, fontSize, fontFlags)
   end
 end
 
+function Miscellaneous:ResetFontSize(frame)
+  local originalSize = frame and originalFontSizes[frame]
+  if originalSize then
+    local font, _, fontFlags = frame:GetFont()
+    frame:SetFont(font, originalSize, fontFlags)
+    originalFontSizes[frame] = nil
+  end
+end
+
+function Miscellaneous:GetActionbarPadding(profile, options)
+  return profile[options.optionName] or DEFAULT_PADDING
+end
+
+function Miscellaneous:IsActionbarChanged(actionbar)
+  return changedActionbars[actionbar] or false
+end
+
+-- Font strings with an overwritten text.
+local changedTexts = {}
+
+-- An empty value brings back the original text.
 function Miscellaneous:SetFrameText(frame, value, getOriginalValueFn)
   if frame then
-    if value ~= "" then
+    if value and value ~= "" then
       frame:SetText(value)
-    else
+      changedTexts[frame] = true
+    elseif changedTexts[frame] then
       frame:SetText(getOriginalValueFn())
+      changedTexts[frame] = nil
     end
   end
 end
@@ -130,18 +163,19 @@ function Miscellaneous:RestoreActionbarPadding(profile, options, padding, forced
     if actionbar and (enabled or forced) and not InCombatLockdown() then
       padding = padding or actionbar.buttonPadding or actionbar.minButtonPadding or 0
       restoreActionbarButtons(options, actionbar, padding)
+      -- With Blizzard's own padding the bar is back to normal.
+      changedActionbars[actionbar] = padding ~= actionbar.buttonPadding
     end
   end
 end
 
 function Miscellaneous:RestoreActionbarPaddings(profile, forcePadding, forceSize)
   for _, v in ipairs(Miscellaneous.options["ActionBarOptions"].options) do
-    if profile[v.optionName] then
-      local enabled = overwritePaddingEnabled(profile, v)
-      local padding = profile[v.optionName]
+    if overwritePaddingEnabled(profile, v) then
+      local padding = Miscellaneous:GetActionbarPadding(profile, v)
       local actionbar = v.frame
 
-      if actionbar and padding ~= actionbar.buttonPadding and enabled and isActionbarInitialized(actionbar) then
+      if actionbar and padding ~= actionbar.buttonPadding and isActionbarInitialized(actionbar) then
         if not actionbar.__BlizzHUDTweaksRestoredPadding or forcePadding then
           if actionbar:IsShown() then
             if not actionbar.__BlizzHUDTweaksRestoredSize or forceSize then
@@ -221,7 +255,7 @@ local function flashFrame(profile, frameName, enabledKey, durationKey, defaultDu
 end
 
 function Miscellaneous:FlashObjectiveTracker(profile)
-  if ObjectiveTrackerFrame:IsShown() then
+  if Miscellaneous:IsEnabled() and ObjectiveTrackerFrame:IsShown() then
     flashFrame(profile, "ObjectiveTrackerFrame", "MiscellaneousShowHideObjectiveTrackerUpdateFlash", "MiscellaneousShowHideObjectiveTrackerUpdateFlashDuration")
   end
 end
@@ -264,11 +298,13 @@ chatFlashEventFrame:SetScript(
 )
 
 function Miscellaneous:FlashExperienceBar(profile)
-  if MainStatusTrackingBarContainer:IsShown() then
+  if Miscellaneous:IsEnabled() and MainStatusTrackingBarContainer:IsShown() then
     flashFrame(profile, "MainStatusTrackingBarContainer", "MiscellaneousShowHideExperienceBarUpdateFlash", "MiscellaneousShowHideExperienceBarUpdateFlashDuration")
   end
 end
 
+-- Undoes only what this addon changed, see the restoreOriginalValueFn of the
+-- options.
 function Miscellaneous:RestoreOriginal()
   for _, groupOptions in pairs(Miscellaneous.options) do
     for _, option in ipairs(groupOptions.options) do
@@ -286,8 +322,9 @@ function Miscellaneous:RestoreAll(profile)
         local value = profile[option.optionName]
 
         if option.type == "actionbarpaddinggroup" then
-          Miscellaneous:RestoreActionbarPadding(addon:GetProfileDB(), option, value)
-          Miscellaneous:RestoreActionbarSize(addon:GetProfileDB(), option, value)
+          local padding = Miscellaneous:GetActionbarPadding(profile, option)
+          Miscellaneous:RestoreActionbarPadding(profile, option, padding)
+          Miscellaneous:RestoreActionbarSize(profile, option, padding)
         elseif value ~= nil then -- Only apply setfn if the value has been changed since profile creation
           if option.setFn then
             option.setFn(option, nil, value)
@@ -298,9 +335,18 @@ function Miscellaneous:RestoreAll(profile)
   end
 end
 
+local hooksInstalled = false
+
 function Miscellaneous:InstallHooks()
+  if hooksInstalled then
+    return
+  end
+  hooksInstalled = true
+
   local restore = function()
-    Miscellaneous:RestoreActionbarPaddings(addon:GetProfileDB(), true, true)
+    if addon:IsEnabled() and Miscellaneous:IsEnabled() then
+      Miscellaneous:RestoreActionbarPaddings(addon:GetProfileDB(), true, true)
+    end
   end
 
   EditModeManagerFrame:HookScript("OnShow", restore)
@@ -323,16 +369,17 @@ function Miscellaneous:InstallHooks()
 end
 
 function Miscellaneous:Disable()
-  local profile = addon:GetProfileDB()
-  Miscellaneous:RestoreOriginal(profile)
+  Miscellaneous:RestoreOriginal()
   --@debug@
   addon:Print("Disabled Module", addon:ColoredString("Miscellaneous", "fcba03"))
   --@end-debug@
 end
 
 function Miscellaneous:Enable()
-  local profile = addon:GetProfileDB()
-  Miscellaneous:RestoreAll(profile)
+  if addon:IsEnabled() and Miscellaneous:IsEnabled() then
+    Miscellaneous:InstallHooks()
+    Miscellaneous:RestoreAll(addon:GetProfileDB())
+  end
   --@debug@
   addon:Print("Enabled Module", addon:ColoredString("Miscellaneous", "fcba03"))
   --@end-debug@
