@@ -147,7 +147,7 @@ function Tooltip:Disable()
 end
 
 function Tooltip:Enable()
-    Tooltip:AnchorTooltipToMouse()
+    Tooltip:InstallHooks()
     --@debug@
     addon:Print("Enabled Module", addon:ColoredString("Tooltip", "fcba03"))
     --@end-debug@
