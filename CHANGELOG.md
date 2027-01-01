@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Frame Fading: new slider "Mouseover alpha" in the Mouseover settings (global and per frame). Frames fade to this alpha while the mouse is over them, e.g. 80% to keep them slightly transparent. The default stays 100%.
 - **Frame Fading in combat changed:** "Out of Combat", "Mounted" and "Instanced Area" no longer apply during combat, as their descriptions say. If "In Combat" is off for a frame, it is now fully visible in combat instead of keeping one of these alphas. To keep a frame faded in combat, turn "In Combat" on and set its alpha.
 - Frame Fading: conditions for travel form and mounts now recognise the druid travel, aquatic and flight forms themselves. Before, any class's third stance or form counted.
 - Frame Fading: linked frames now also show up while you type in the chat or hover a chat window or the totem flyout.
