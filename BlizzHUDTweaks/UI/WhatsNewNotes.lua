@@ -6,6 +6,15 @@ local _, BlizzHUDTweaks = ...
 -- are section headings.
 BlizzHUDTweaks.whatsNew = {
   {
+    version = "3.12.0",
+    notes = {
+      "# Frame Fading",
+      "New slider {Mouseover alpha} (global and per frame): frames fade to this alpha while the mouse is over them. The default stays 100%",
+      "{Out of Combat}, {Mounted} and {Instanced Area} no longer apply in combat. With {In Combat} off, a frame is now fully visible in combat",
+      "To keep a frame faded in combat, turn {In Combat} on and set its alpha"
+    }
+  },
+  {
     version = "3.11.0",
     notes = {
       "# Frame Fading",

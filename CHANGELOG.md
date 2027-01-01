@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v3.12.0 (2027-01-01)
 
 - Frame Fading: new slider "Mouseover alpha" in the Mouseover settings (global and per frame). Frames fade to this alpha while the mouse is over them, e.g. 80% to keep them slightly transparent. The default stays 100%.
 - **Frame Fading in combat changed:** "Out of Combat", "Mounted" and "Instanced Area" no longer apply during combat, as their descriptions say. If "In Combat" is off for a frame, it is now fully visible in combat instead of keeping one of these alphas. To keep a frame faded in combat, turn "In Combat" on and set its alpha.
